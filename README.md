@@ -19,6 +19,9 @@ A modernized Paper / Purpur 26.x authentication plugin forked from [kyngs/LibreL
 ```
 Output fat JAR: `plugin/build/libs/DysnoAuth.jar`
 
+## AI Development Disclosure
+> This project (modernization from LibreLogin to Paper 26.x, Smart IP Session, Native Dialogs, GUI Captcha, Inventory Hider, and protections) was developed with the assistance of AI, then reviewed, tested, and verified on Paper 26.x by the repository maintainer.
+
 ## License & Attributions
 - Licensed under **MPL-2.0** (see [LICENSE](LICENSE)).
 - Based on **LibreLogin** by kyngs and contributors (MPL-2.0).
