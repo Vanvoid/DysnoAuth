@@ -2,6 +2,7 @@ name: "DysnoAuth"
 author: "DysnoAuth Contributors (fork of LibreLogin by kyngs)"
 version: '${version}'
 main: "dev.dysnoauth.paper.PaperBootstrap"
+loader: "dev.dysnoauth.paper.PaperPluginLoader"
 api-version: "26.1"
 
 dependencies:

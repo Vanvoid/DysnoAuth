@@ -17,7 +17,7 @@ A modernized Paper / Purpur 26.x authentication plugin forked from [kyngs/LibreL
 ```bash
 ./gradlew build
 ```
-Output fat JAR: `plugin/build/libs/DysnoAuth.jar`
+Output JAR: `plugin/build/libs/DysnoAuth-<version>.jar` (database drivers and Maven Central runtime libraries are automatically loaded by Paper's `PluginLoader` on startup).
 
 ## AI Development Disclosure
 > This project (modernization from LibreLogin to Paper 26.x, Smart IP Session, Native Dialogs, GUI Captcha, Inventory Hider, and protections) was developed with the assistance of AI, then reviewed, tested, and verified on Paper 26.x by the repository maintainer.

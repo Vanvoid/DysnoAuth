@@ -36,7 +36,7 @@ jobs:
         with:
           name: "DysnoAuth ${{ github.ref_name }}"
           files: |
-            plugin/build/libs/DysnoAuth.jar
+            plugin/build/libs/DysnoAuth-*.jar
           body: |
             ## DysnoAuth ${{ github.ref_name }}
 

@@ -26,26 +26,30 @@ dependencies {
     }
     implementation("net.kyori:adventure-nbt:4.20.0")
 
-    // Commands (ACF Paper)
+    // Commands (ACF Paper), LegacyMessage, Metrics (shaded)
     implementation("com.github.kyngs.commands:acf-paper:7d5bf7cac0") {
         exclude(group = "net.kyori")
     }
-
-    // Database drivers & HikariCP
-    implementation("com.zaxxer:HikariCP:7.0.2")
-    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
-    implementation("org.mariadb.jdbc:mariadb-java-client:3.5.11")
-    implementation("org.postgresql:postgresql:42.7.15")
-
-    // Config, Cache, Crypto, TOTP, Email, Metrics
-    implementation("org.spongepowered:configurate-hocon:4.1.2")
-    implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
-    implementation("at.favre.lib:bcrypt:0.10.2")
-    implementation("dev.samstevens.totp:totp:1.7.1")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
-    implementation("org.apache.commons:commons-email:1.6.0")
     implementation("com.github.kyngs:LegacyMessage:0.2.0")
     implementation("org.bstats:bstats-bukkit:3.2.1")
+
+    // Loaded at runtime by Paper's MavenLibraryResolver (PaperPluginLoader) to keep the JAR slim
+    val paperRuntimeLibs = listOf(
+        "com.zaxxer:HikariCP:7.0.2",
+        "org.xerial:sqlite-jdbc:3.55.0.0",
+        "org.mariadb.jdbc:mariadb-java-client:3.5.11",
+        "org.postgresql:postgresql:42.7.15",
+        "org.spongepowered:configurate-hocon:4.1.2",
+        "com.github.ben-manes.caffeine:caffeine:3.3.1",
+        "at.favre.lib:bcrypt:0.10.2",
+        "dev.samstevens.totp:totp:1.7.1",
+        "org.bouncycastle:bcprov-jdk18on:1.87",
+        "org.apache.commons:commons-email:1.6.0"
+    )
+    paperRuntimeLibs.forEach { lib ->
+        compileOnly(lib)
+        testImplementation(lib)
+    }
 
     // Testing
     testImplementation("io.papermc.paper:paper-api:26.4.1.build.81-alpha")
@@ -85,8 +89,8 @@ tasks.withType<Test>().configureEach {
 tasks.withType<ShadowJar>().configureEach {
     archiveBaseName.set("DysnoAuth")
     archiveClassifier.set("")
-    archiveVersion.set("")
-    archiveFileName.set("DysnoAuth.jar")
+    archiveVersion.set(project.version.toString())
+    archiveFileName.set("DysnoAuth-${project.version}.jar")
 
     dependencies {
         exclude(dependency("org.slf4j:.*:.*"))
@@ -98,23 +102,13 @@ tasks.withType<ShadowJar>().configureEach {
     }
 
     relocate("co.aikar", "dev.dysnoauth.lib.aikar")
-    relocate("com.github.benmanes.caffeine", "dev.dysnoauth.lib.caffeine")
-    relocate("com.typesafe.config", "dev.dysnoauth.lib.hocon")
-    relocate("com.zaxxer.hikari", "dev.dysnoauth.lib.hikari")
-    relocate("org.mariadb.jdbc", "dev.dysnoauth.lib.mariadb")
     relocate("org.bstats", "dev.dysnoauth.lib.bstats")
-    relocate("io.leangen.geantyref", "dev.dysnoauth.lib.reflect")
-    relocate("org.spongepowered.configurate", "dev.dysnoauth.lib.configurate")
-    relocate("org.postgresql", "dev.dysnoauth.lib.postgresql")
     relocate("com.github.retrooper.packetevents", "dev.dysnoauth.lib.packetevents.api")
     relocate("io.github.retrooper.packetevents", "dev.dysnoauth.lib.packetevents.platform")
     relocate("net.kyori.adventure.nbt", "dev.dysnoauth.lib.adventure.nbt") {
         exclude("net.kyori.adventure.nbt.api.*")
     }
     relocate("net.kyori.examination", "dev.dysnoauth.lib.examination")
-    relocate("dev.samstevens.totp", "dev.dysnoauth.lib.totp")
-    relocate("at.favre.lib", "dev.dysnoauth.lib.bcrypt")
-    relocate("org.bouncycastle", "dev.dysnoauth.lib.bouncycastle")
     relocate("xyz.kyngs.utils.legacymessage", "dev.dysnoauth.lib.legacymessage")
 }
 
