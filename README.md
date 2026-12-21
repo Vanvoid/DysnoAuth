@@ -1,61 +1,25 @@
+# DysnoAuth
 
-# LibreLogin
+A modernized Paper / Purpur 26.x authentication plugin forked from [kyngs/LibreLogin](https://github.com/kyngs/LibreLogin) under the **Mozilla Public License 2.0 (MPL-2.0)**.
 
-(formerly LibrePremium) is an open-source, multiplatform, and highly customizable authentication plugin with outstanding features and API.
+## Features
+- **Paper / Purpur 26.x Native**: Built for Java 25 and Paper 26.x (no BungeeCord/Velocity proxy dead code, no forced legacy Adventure).
+- **Modern Premium Auto-Login + Floodgate**: Supports both **26.4+ X25519 + HKDF-SHA256 + `APPLY_OPTIONS` / `OPTIONS_APPLIED`** and legacy **RSA-1024** premium handshakes via PacketEvents 2.15+, plus Floodgate Bedrock auto-login.
+- **Smart IP Session (5-Day Re-Verification)**: Players joining from the same IP address auto-login without typing `/login`, and are prompted to re-enter their password once every 5 days (configurable via `ip-session.reverify-password-days`) so they never forget it.
+- **Argon2id + BCrypt Hashing**: Argon2id by default, BCrypt-2A fallback, plus built-in database migrators (LibreLogin, AuthMe, FastLogin, LoginSecurity, etc.).
+- **Native Minecraft Dialogs**: Optional PacketEvents Dialog UI for Login, Register, and 2FA input on 1.21.6+ / 26.x clients, with `/login` and `/register` chat commands always available as fallback.
+- **Anti-Bot GUI Captcha**: Configurable inventory GUI Captcha (`REGISTER`, `LOGIN`, `BOTH`, `NONE`) with automatic bypass for Premium and Bedrock players.
+- **Packet-Level Inventory Hider**: Hides inventory and armor via PacketEvents while unauthenticated without mutating server-side player inventories, while seamlessly allowing the Captcha GUI and 2FA QR map.
+- **TOTP 2FA with Native QR Map**: Built-in TOTP (`/2fa`, `/2faconfirm`) rendering QR maps directly via PacketEvents on Paper 26.x (no Protocolize required).
+- **Protections & Integrations**: Portal Stuck Fix, Anti Ghost Player handshake guard, LuckPerms contexts (`dysnoauth-authorized`, `dysnoauth-awaiting2fa`), and PlaceholderAPI (`%dysnoauth_authenticated%`, `%dysnoauth_premium%`, `%dysnoauth_2fa_enabled%`, `%dysnoauth_session_days_left%`).
 
-# Quick information
+## Building
+```bash
+./gradlew build
+```
+Output fat JAR: `plugin/build/libs/DysnoAuth.jar`
 
-<img src="https://img.shields.io/badge/Java%20version-%2017+-blue?style=for-the-badge&logo=java&logoColor=white"
-alt="Plugin requires Java 17 or newer"></img>
-
-<a href="https://discord.gg/HP3CSfCv2v">
-<img src="https://img.shields.io/badge/Discord-%20SUPPORT-blue?style=for-the-badge&logo=discord&logoColor=white" 
-alt="Support available on Discord"></img>
-</a>
-<a href="https://github.com/kyngs/LibreLogin/wiki">
-<img src="https://img.shields.io/badge/Documentation-555555?style=for-the-badge&logo=wikipedia" alt="Documentation on the Wiki"></img>
-</a>
-
-<a href="https://github.com/kyngs/LibreLogin/graphs/contributors">
-<img src="https://img.shields.io/badge/Contributors-Credits-blue?style=for-the-badge" 
-alt="Contributors listed"></img>
-</a>
-
-## Basic set of features
-
-- AutoLogin for premium players
-- TOTP 2FA (Authy, Google Authenticator...) [details](https://github.com/kyngs/LibreLogin/wiki/2FA)
-- Session system
-- Name validation (including case sensitivity check)
-- Automatic data migration for premium players
-- Migration of a player's data by using one command
-- Geyser (Bedrock) support using [Floodgate](https://github.com/kyngs/LibreLogin/wiki/Floodgate)
-
-## Considerations
-
-- When using on proxy, you need to secure your limbo
-
-## Platforms
-
-- [x] Velocity
-- [x] BungeeCord
-- [x] Paper
-
-## References
-
-- check out [reviews](https://www.spigotmc.org/resources/librelogin-authorization-plugin-automatic-login-2fa.101040/reviews) on spigotmc.org  
-
-# Special thanks
-
-- [Raixo](https://github.com/RAIXOCZ) - for developing the original bungeecord port
-- [FastLogin contributors](https://github.com/games647/FastLogin) - for their work, which was used as a base for the
-  paper port
-- [Fejby](https://github.com/Fejby) - for providing Floodgate test server and helping with testing
-
-# License
-
-LibrePremium is [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software), licensed under the Mozilla Public License 2.0.
-
-[Read the license here.](https://github.com/kyngs/LibreLogin/blob/master/LICENSE)
-
-The plugin **is and always will be** completely open-source, so you don't need to worry about malicous copies.
+## License & Attributions
+- Licensed under **MPL-2.0** (see [LICENSE](LICENSE)).
+- Based on **LibreLogin** by kyngs and contributors (MPL-2.0).
+- Includes FastLogin-derived protocol logic (MIT, see [licenses/FASTLOGIN_LICENSE](licenses/FASTLOGIN_LICENSE)).

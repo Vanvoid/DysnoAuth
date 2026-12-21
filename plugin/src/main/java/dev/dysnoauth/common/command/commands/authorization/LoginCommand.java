@@ -1,0 +1,83 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
+package dev.dysnoauth.common.command.commands.authorization;
+
+import co.aikar.commands.annotation.*;
+import net.kyori.adventure.audience.Audience;
+import dev.dysnoauth.api.event.events.AuthenticatedEvent;
+import dev.dysnoauth.api.event.events.WrongPasswordEvent.AuthenticationSource;
+import dev.dysnoauth.common.AuthenticDysnoAuth;
+import dev.dysnoauth.common.command.InvalidCommandArgument;
+import dev.dysnoauth.common.event.events.AuthenticWrongPasswordEvent;
+
+import java.util.concurrent.CompletionStage;
+
+@CommandAlias("login|l|log")
+public class LoginCommand<P> extends AuthorizationCommand<P> {
+
+    public LoginCommand(AuthenticDysnoAuth<P, ?> premium) {
+        super(premium);
+    }
+
+    @Default
+    @Syntax("{@@syntax.login}")
+    @CommandCompletion("%autocomplete.login")
+    public CompletionStage<Void> onLogin(Audience sender, P player, @Single String password, @Optional String code) {
+        return runAsync(() -> {
+            checkUnauthorized(player);
+            if (!plugin.isCaptchaSatisfied(player)) {
+                plugin.onCaptchaRequired(player);
+                throw new InvalidCommandArgument(getMessage("error-captcha-required"));
+            }
+            var user = getUser(player);
+            if (!user.isRegistered()) throw new InvalidCommandArgument(getMessage("error-not-registered"));
+
+            sender.sendMessage(getMessage("info-logging-in"));
+
+            var hashed = user.getHashedPassword();
+            var crypto = getCrypto(hashed);
+
+            if (crypto == null) throw new InvalidCommandArgument(getMessage("error-password-corrupted"));
+
+            if (!crypto.matches(password, hashed)) {
+                plugin.getEventProvider()
+                        .unsafeFire(plugin.getEventTypes().wrongPassword,
+                                new AuthenticWrongPasswordEvent<>(user, player, plugin, AuthenticationSource.LOGIN));
+                throw new InvalidCommandArgument(getMessage("error-password-wrong"));
+            }
+
+            var secret = user.getSecret();
+
+            if (secret != null) {
+                var totp = plugin.getTOTPProvider();
+
+                if (totp != null) {
+                    if (code == null) throw new InvalidCommandArgument(getMessage("totp-not-provided"));
+
+                    int parsedCode;
+
+                    try {
+                        parsedCode = Integer.parseInt(code.trim().replace(" ", ""));
+                    } catch (NumberFormatException e) {
+                        throw new InvalidCommandArgument(getMessage("totp-wrong"));
+                    }
+
+                    if (!totp.verify(parsedCode, secret)) {
+                        plugin.getEventProvider()
+                                .unsafeFire(plugin.getEventTypes().wrongPassword,
+                                        new AuthenticWrongPasswordEvent<>(user, player, plugin, AuthenticationSource.TOTP));
+                        throw new InvalidCommandArgument(getMessage("totp-wrong"));
+                    }
+                }
+            }
+
+            sender.sendMessage(getMessage("info-logged-in"));
+            getAuthorizationProvider().authorize(user, player, AuthenticatedEvent.AuthenticationReason.LOGIN);
+        });
+    }
+
+}

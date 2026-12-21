@@ -1,0 +1,24 @@
+name: "DysnoAuth"
+author: "DysnoAuth Contributors (fork of LibreLogin by kyngs)"
+version: '${version}'
+main: "dev.dysnoauth.paper.PaperBootstrap"
+api-version: "26.1"
+
+dependencies:
+  server:
+    Geyser-Spigot:
+      load: "BEFORE"
+      required: false
+      join-classpath: true
+    floodgate:
+      load: "BEFORE"
+      required: false
+      join-classpath: true
+    LuckPerms:
+      load: "BEFORE"
+      required: false
+      join-classpath: true
+    PlaceholderAPI:
+      load: "BEFORE"
+      required: false
+      join-classpath: true

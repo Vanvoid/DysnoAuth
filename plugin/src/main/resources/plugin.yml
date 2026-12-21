@@ -1,0 +1,11 @@
+name: "DysnoAuth"
+author: "DysnoAuth Contributors (fork of LibreLogin by kyngs)"
+version: '${version}'
+main: "dev.dysnoauth.paper.PaperBootstrap"
+api-version: "26.1"
+
+softdepend:
+  - Geyser-Spigot
+  - floodgate
+  - LuckPerms
+  - PlaceholderAPI
