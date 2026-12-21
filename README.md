@@ -13,6 +13,14 @@ A modernized Paper / Purpur 26.x authentication plugin forked from [kyngs/LibreL
 - **TOTP 2FA with Native QR Map**: Built-in TOTP (`/2fa`, `/2faconfirm`) rendering QR maps directly via PacketEvents on Paper 26.x (no Protocolize required).
 - **Protections & Integrations**: Portal Stuck Fix, Anti Ghost Player handshake guard, LuckPerms contexts (`dysnoauth-authorized`, `dysnoauth-awaiting2fa`), and PlaceholderAPI (`%dysnoauth_authenticated%`, `%dysnoauth_premium%`, `%dysnoauth_2fa_enabled%`, `%dysnoauth_session_days_left%`).
 
+## Screenshots
+
+### Anti-Bot GUI Captcha
+![DysnoAuth Anti-Bot GUI Captcha](docs/screenshots/captcha-gui.png)
+
+### Native Minecraft Register Dialog (Paper 26.x)
+![DysnoAuth Native Register Dialog](docs/screenshots/register-dialog.jpg)
+
 ## Building
 ```bash
 ./gradlew build
