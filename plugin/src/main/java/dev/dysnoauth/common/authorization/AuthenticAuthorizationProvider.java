@@ -98,7 +98,7 @@ public class AuthenticAuthorizationProvider<P, S> extends AuthenticHandler<P, S>
 
         var now = Timestamp.from(Instant.now());
         user.setLastAuthentication(now);
-        user.setIp(platformHandle.getIP(player));
+        user.setIp(plugin.formatIpForStorage(platformHandle.getIP(player)));
         if (reason == AuthenticatedEvent.AuthenticationReason.LOGIN
                 || reason == AuthenticatedEvent.AuthenticationReason.REGISTER) {
             user.setLastPasswordAuth(now);

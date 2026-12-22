@@ -44,7 +44,7 @@ jobs:
 
             ### Highlights
             - **Paper / Purpur 26.x Native (Java 25)**: Clean standalone Paper architecture with BungeeCord/Velocity/NanoLimbo dead code removed and modern Paper 26.x events (`AsyncPlayerSpawnLocationEvent`).
-            - **Smart IP Session + 5-Day Password Re-Verification**: Auto-login on the same IP address with a configurable periodic password verification cycle (`ip-session.reverify-password-days = 5`).
+            - **Smart IP Session + 5-Day Password Re-Verification & HMAC-SHA256 IP Privacy**: Auto-login on the same IP address with a configurable periodic password verification cycle (`ip-session.reverify-password-days = 5`) and keyed **HMAC-SHA256 IP hashing** enabled by default (`ip-session.hash-stored-ip = true`) with seamless upgrade for legacy plaintext IP records.
             - **Premium Auto-Login & Floodgate**: PacketEvents 2.15.1 handshake supporting both **26.4+ X25519 + HKDF-SHA256** and legacy **RSA-1024**, plus Bedrock Floodgate auto-login.
             - **Native Minecraft Dialogs**: Clean in-game Dialog UI for Register, Login, and 2FA on 1.21.6+ / 26.x clients with chat command fallback.
             - **Anti-Bot GUI Captcha & Packet-Level Inventory Hider**: Inventory GUI Captcha with Premium/Bedrock bypass and safe packet-level inventory hiding.

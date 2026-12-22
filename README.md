@@ -5,7 +5,7 @@ A modernized Paper / Purpur 26.x authentication plugin forked from [kyngs/LibreL
 ## Features
 - **Paper / Purpur 26.x Native**: Built for Java 25 and Paper 26.x (no BungeeCord/Velocity proxy dead code, no forced legacy Adventure).
 - **Modern Premium Auto-Login + Floodgate**: Supports both **26.4+ X25519 + HKDF-SHA256 + `APPLY_OPTIONS` / `OPTIONS_APPLIED`** and legacy **RSA-1024** premium handshakes via PacketEvents 2.15+, plus Floodgate Bedrock auto-login.
-- **Smart IP Session (5-Day Re-Verification)**: Players joining from the same IP address auto-login without typing `/login`, and are prompted to re-enter their password once every 5 days (configurable via `ip-session.reverify-password-days`) so they never forget it.
+- **Smart IP Session (5-Day Re-Verification) & HMAC-SHA256 IP Privacy**: Players joining from the same IP address auto-login without typing `/login`, and are prompted to re-enter their password once every 5 days (configurable via `ip-session.reverify-password-days`) so they never forget it. Stored IP addresses are hashed by default with keyed **HMAC-SHA256** (`ip-session.hash-stored-ip = true`) using a local `ip-hash.key` secret.
 - **Argon2id + BCrypt Hashing**: Argon2id by default, BCrypt-2A fallback, plus built-in database migrators (LibreLogin, AuthMe, FastLogin, LoginSecurity, etc.).
 - **Native Minecraft Dialogs**: Optional PacketEvents Dialog UI for Login, Register, and 2FA input on 1.21.6+ / 26.x clients, with `/login` and `/register` chat commands always available as fallback.
 - **Anti-Bot GUI Captcha**: Configurable inventory GUI Captcha (`REGISTER`, `LOGIN`, `BOTH`, `NONE`) with automatic bypass for Premium and Bedrock players.

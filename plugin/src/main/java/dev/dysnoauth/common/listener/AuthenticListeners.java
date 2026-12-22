@@ -18,6 +18,7 @@ import dev.dysnoauth.common.authorization.IpSessionPolicy;
 import dev.dysnoauth.common.authorization.ProfileConflictResolutionStrategy;
 import dev.dysnoauth.common.command.InvalidCommandArgument;
 import dev.dysnoauth.common.config.ConfigurationKeys;
+import dev.dysnoauth.common.crypto.IpHasher;
 import dev.dysnoauth.common.database.AuthenticUser;
 import dev.dysnoauth.common.event.events.AuthenticAuthenticatedEvent;
 
@@ -25,6 +26,7 @@ import java.net.InetAddress;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -67,6 +69,10 @@ public class AuthenticListeners<Plugin extends AuthenticDysnoAuth<P, S>, P, S> {
                 plugin.getEventProvider().fire(plugin.getEventTypes().authenticated, new AuthenticAuthenticatedEvent<>(user, player, plugin, AuthenticatedEvent.AuthenticationReason.PREMIUM));
             }
             case AUTO_LOGIN_IP_SESSION -> {
+                if (Boolean.TRUE.equals(plugin.getConfiguration().get(ConfigurationKeys.IP_HASHING_ENABLED))
+                        && !IpHasher.isHashed(user.getIp())) {
+                    user.setIp(plugin.formatIpForStorage(ip));
+                }
                 plugin.delay(() -> plugin.getPlatformHandle().getAudienceForPlayer(player).sendMessage(plugin.getMessages().getMessage("info-session-logged-in")), 500);
                 plugin.getEventProvider().fire(plugin.getEventTypes().authenticated, new AuthenticAuthenticatedEvent<>(user, player, plugin, AuthenticatedEvent.AuthenticationReason.SESSION));
             }
@@ -93,7 +99,7 @@ public class AuthenticListeners<Plugin extends AuthenticDysnoAuth<P, S>, P, S> {
                 user.autoLoginEnabled(),
                 user.isRegistered(),
                 user.getIp(),
-                ip,
+                plugin.normalizeIpForComparison(user.getIp(), ip),
                 user.getLastPasswordAuth(),
                 Instant.now()
         );
@@ -237,9 +243,19 @@ public class AuthenticListeners<Plugin extends AuthenticDysnoAuth<P, S>, P, S> {
 
             var ipLimit = plugin.getConfiguration().get(ConfigurationKeys.IP_LIMIT);
             if (ipLimit > 0) {
-                var ipCount = plugin.getDatabaseProvider().getByIP(ip.getHostAddress()).size(); // Ideally, this should be a count query, but I'm too lazy to implement that and the performance impact is negligible.
+                var rawIp = ip.getHostAddress();
+                var storedIp = plugin.formatIpForStorage(rawIp);
+                var seenIds = new HashSet<UUID>();
+                for (var existing : plugin.getDatabaseProvider().getByIP(storedIp)) {
+                    seenIds.add(existing.getUuid());
+                }
+                if (storedIp != null && !storedIp.equals(rawIp)) {
+                    for (var legacy : plugin.getDatabaseProvider().getByIP(rawIp)) {
+                        seenIds.add(legacy.getUuid());
+                    }
+                }
 
-                if (ipCount >= ipLimit) {
+                if (seenIds.size() >= ipLimit) {
                     throw new InvalidCommandArgument(plugin.getMessages().getMessage("kick-ip-limit",
                             "%limit%", String.valueOf(ipLimit)
                     ));
@@ -273,7 +289,7 @@ public class AuthenticListeners<Plugin extends AuthenticDysnoAuth<P, S>, P, S> {
                         Timestamp.valueOf(LocalDateTime.now()),
                         Timestamp.valueOf(LocalDateTime.now()),
                         null,
-                        ip.getHostAddress(),
+                        plugin.formatIpForStorage(ip.getHostAddress()),
                         null,
                         null,
                         null
@@ -290,7 +306,7 @@ public class AuthenticListeners<Plugin extends AuthenticDysnoAuth<P, S>, P, S> {
                         Timestamp.valueOf(LocalDateTime.now()),
                         Timestamp.valueOf(LocalDateTime.now()),
                         null,
-                        ip.getHostAddress(),
+                        plugin.formatIpForStorage(ip.getHostAddress()),
                         null,
                         null,
                         null

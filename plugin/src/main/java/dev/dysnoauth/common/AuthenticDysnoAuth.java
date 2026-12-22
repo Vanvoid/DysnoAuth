@@ -39,6 +39,7 @@ import dev.dysnoauth.common.config.HoconMessages;
 import dev.dysnoauth.common.config.HoconPluginConfiguration;
 import dev.dysnoauth.common.crypto.Argon2IDCryptoProvider;
 import dev.dysnoauth.common.crypto.BCrypt2ACryptoProvider;
+import dev.dysnoauth.common.crypto.IpHasher;
 import dev.dysnoauth.common.crypto.LogITMessageDigestCryptoProvider;
 import dev.dysnoauth.common.crypto.MessageDigestCryptoProvider;
 import dev.dysnoauth.common.database.AuthenticDatabaseProvider;
@@ -102,6 +103,7 @@ public abstract class AuthenticDysnoAuth<P, S> implements DysnoAuthAPI<P, S> {
     private AuthenticImageProjector<P, S> imageProjector;
     private FloodgateIntegration floodgateApi;
     private LuckPermsIntegration<P, S> luckpermsApi;
+    private IpHasher ipHasher;
     private SemanticVersion version;
     private HoconPluginConfiguration configuration;
     private HoconMessages messages;
@@ -161,6 +163,31 @@ public abstract class AuthenticDysnoAuth<P, S> implements DysnoAuthAPI<P, S> {
     }
 
     public void onUserUpdated(@Nullable User user) {
+    }
+
+    public @Nullable IpHasher getIpHasher() {
+        return ipHasher;
+    }
+
+    public @Nullable String formatIpForStorage(@Nullable String rawIp) {
+        if (rawIp == null) return null;
+        if (ipHasher != null && configuration != null && Boolean.TRUE.equals(configuration.get(IP_HASHING_ENABLED))) {
+            return ipHasher.hash(rawIp);
+        }
+        return rawIp;
+    }
+
+    public @Nullable String normalizeIpForComparison(@Nullable String storedIp, @Nullable String rawCurrentIp) {
+        if (rawCurrentIp == null) return null;
+        if (ipHasher != null) {
+            return ipHasher.normalizeForComparison(storedIp, rawCurrentIp);
+        }
+        return rawCurrentIp;
+    }
+
+    public String displayIp(@Nullable String storedIp) {
+        if (storedIp == null) return "N/A";
+        return IpHasher.isHashed(storedIp) ? "<hashed>" : storedIp;
     }
 
     public void registerDatabaseConnector(DatabaseConnectorRegistration<?, ?> registration, Class<?> clazz) {
@@ -274,6 +301,13 @@ public abstract class AuthenticDysnoAuth<P, S> implements DysnoAuthAPI<P, S> {
         checkDataFolder();
 
         loadConfigs();
+
+        try {
+            ipHasher = IpHasher.loadOrCreate(getDataFolder().toPath().resolve("ip-hash.key"));
+        } catch (IOException e) {
+            logger.error("Failed to load or generate ip-hash.key for IP privacy hashing!", e);
+            shutdownProxy(1);
+        }
 
         logger.info("Loading forbidden passwords...");
 

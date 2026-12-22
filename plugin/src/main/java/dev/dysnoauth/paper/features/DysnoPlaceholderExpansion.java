@@ -75,7 +75,9 @@ public final class DysnoPlaceholderExpansion extends PlaceholderExpansion {
                 if (user == null) {
                     yield "0";
                 }
-                String currentIp = player != null ? plugin.getPlatformHandle().getIP(player) : user.getIp();
+                String currentIp = player != null
+                        ? plugin.normalizeIpForComparison(user.getIp(), plugin.getPlatformHandle().getIP(player))
+                        : user.getIp();
                 long days = IpSessionPolicy.daysRemaining(
                         plugin.getConfiguration().get(ConfigurationKeys.IP_SESSION_ENABLED),
                         plugin.getConfiguration().get(ConfigurationKeys.IP_SESSION_REVERIFY_PASSWORD_DAYS),

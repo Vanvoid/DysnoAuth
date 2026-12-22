@@ -294,6 +294,18 @@ public class ConfigurationKeys {
             ConfigurateHelper::getInt
     );
 
+    public static final ConfigurationKey<Boolean> IP_HASHING_ENABLED = new ConfigurationKey<>(
+            "ip-session.hash-stored-ip",
+            true,
+            """
+                    Hash player IP addresses using keyed HMAC-SHA256 (with a local 256-bit key in ip-hash.key)
+                    before storing them in the database. Protects player IP privacy if the database leaks,
+                    while keeping Smart IP Session, IP limits, and alt checks working seamlessly.
+                    Existing plaintext IP rows are automatically upgraded on the player's next login.
+                    """,
+            ConfigurateHelper::getBoolean
+    );
+
     public static final ConfigurationKey<Boolean> DIALOGS_ENABLED = new ConfigurationKey<>(
             "dialogs.enabled",
             true,

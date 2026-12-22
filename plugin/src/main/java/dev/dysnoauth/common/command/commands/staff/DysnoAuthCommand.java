@@ -214,7 +214,7 @@ public class DysnoAuthCommand<P> extends StaffCommand<P> {
                     "%joined%", DATE_TIME_FORMATTER.format(user.getJoinDate().toLocalDateTime()),
                     "%2fa%", user.getSecret() != null ? "Enabled" : "Disabled",
                     "%email%", user.getEmail() == null ? "N/A" : user.getEmail(),
-                    "%ip%", user.getIp() == null ? "N/A" : user.getIp(),
+                    "%ip%", plugin.displayIp(user.getIp()),
                     "%last_authenticated%", user.getLastAuthentication() == null ? "N/A" : DATE_TIME_FORMATTER.format(user.getLastAuthentication().toLocalDateTime())
             ));
         });
@@ -491,6 +491,11 @@ public class DysnoAuthCommand<P> extends StaffCommand<P> {
     public CompletionStage<Void> onUserAlts(Audience audience, String name) {
         return runAsync(() -> {
             var user = getUserOtherWiseInform(name);
+
+            if (user.getIp() == null) {
+                audience.sendMessage(getMessage("info-no-alts"));
+                return;
+            }
 
             var alts = getDatabaseProvider().getByIP(user.getIp());
 

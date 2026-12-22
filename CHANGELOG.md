@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+- Added **Keyed HMAC-SHA256 IP Hashing** (`ip-session.hash-stored-ip = true` by default) using an auto-generated local 256-bit secret (`plugins/DysnoAuth/ip-hash.key`) so raw player IP addresses are no longer stored in plaintext inside the database.
+- Added transparent backward-compatible comparison and automatic upgrade of legacy plaintext IP records to `hmac-sha256:...` on next join/login.
+- Added `IpHasherTest` unit tests covering keyed hashing, legacy plaintext compatibility, and key persistence.
+- Added full documentation pages under `docs/wiki/`.
+
 ## 1.0.1
 - Reduced distributed JAR size by ~81% (from ~30.6 MB to ~5.85 MB) using Paper's native `PluginLoader` (`MavenLibraryResolver`) for Maven Central runtime dependencies.
 - Switched release artifact naming to versioned `DysnoAuth-<version>.jar` format.
